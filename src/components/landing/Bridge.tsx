@@ -58,6 +58,7 @@ export const Bridge = () => {
           pathLengthFifth,
         ]}
         items={bridgeItems}
+        scrollYProgress={scrollYProgress}
       />
     </div>
   );

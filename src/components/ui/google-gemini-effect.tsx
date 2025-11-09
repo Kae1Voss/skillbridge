@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { motion, MotionValue } from "framer-motion";
+import { motion, MotionValue, useTransform } from "framer-motion";
 import React from "react";
 
 const transition = {
@@ -13,6 +13,7 @@ export const GoogleGeminiEffect = ({
   pathLengths,
   items,
   className,
+  scrollYProgress,
 }: {
   pathLengths: MotionValue[];
   items: {
@@ -21,46 +22,116 @@ export const GoogleGeminiEffect = ({
     colorClass: string;
   }[];
   className?: string;
+  scrollYProgress: MotionValue<number>;
 }) => {
+  // Staggered animations for skills
+  const skillOpacity1 = useTransform(scrollYProgress, [0.05, 0.15], [0, 1]);
+  const skillOpacity2 = useTransform(scrollYProgress, [0.07, 0.17], [0, 1]);
+  const skillOpacity3 = useTransform(scrollYProgress, [0.09, 0.19], [0, 1]);
+  const skillOpacity4 = useTransform(scrollYProgress, [0.11, 0.21], [0, 1]);
+  const skillOpacity5 = useTransform(scrollYProgress, [0.13, 0.23], [0, 1]);
+  const skillOpacities = [
+    skillOpacity1,
+    skillOpacity2,
+    skillOpacity3,
+    skillOpacity4,
+    skillOpacity5,
+  ];
+
+  const skillTranslateY1 = useTransform(scrollYProgress, [0.05, 0.15], [20, 0]);
+  const skillTranslateY2 = useTransform(scrollYProgress, [0.07, 0.17], [20, 0]);
+  const skillTranslateY3 = useTransform(scrollYProgress, [0.09, 0.19], [20, 0]);
+  const skillTranslateY4 = useTransform(scrollYProgress, [0.11, 0.21], [20, 0]);
+  const skillTranslateY5 = useTransform(scrollYProgress, [0.13, 0.23], [20, 0]);
+  const skillTranslateYs = [
+    skillTranslateY1,
+    skillTranslateY2,
+    skillTranslateY3,
+    skillTranslateY4,
+    skillTranslateY5,
+  ];
+
+  // Animation for the central image
+  const imageOpacity = useTransform(scrollYProgress, [0.25, 0.35], [0, 1]);
+  const imageScale = useTransform(scrollYProgress, [0.25, 0.35], [0.8, 1]);
+
+  // Staggered animations for jobs
+  const jobOpacity1 = useTransform(scrollYProgress, [0.35, 0.45], [0, 1]);
+  const jobOpacity2 = useTransform(scrollYProgress, [0.37, 0.47], [0, 1]);
+  const jobOpacity3 = useTransform(scrollYProgress, [0.39, 0.49], [0, 1]);
+  const jobOpacity4 = useTransform(scrollYProgress, [0.41, 0.51], [0, 1]);
+  const jobOpacity5 = useTransform(scrollYProgress, [0.43, 0.53], [0, 1]);
+  const jobOpacities = [
+    jobOpacity1,
+    jobOpacity2,
+    jobOpacity3,
+    jobOpacity4,
+    jobOpacity5,
+  ];
+
+  const jobTranslateY1 = useTransform(scrollYProgress, [0.35, 0.45], [20, 0]);
+  const jobTranslateY2 = useTransform(scrollYProgress, [0.37, 0.47], [20, 0]);
+  const jobTranslateY3 = useTransform(scrollYProgress, [0.39, 0.49], [20, 0]);
+  const jobTranslateY4 = useTransform(scrollYProgress, [0.41, 0.51], [20, 0]);
+  const jobTranslateY5 = useTransform(scrollYProgress, [0.43, 0.53], [20, 0]);
+  const jobTranslateYs = [
+    jobTranslateY1,
+    jobTranslateY2,
+    jobTranslateY3,
+    jobTranslateY4,
+    jobTranslateY5,
+  ];
+
   return (
     <div className={cn("sticky top-20 pt-20", className)}>
       <div className="absolute z-20 w-full h-full flex justify-center pt-80">
-                            <div className="w-full relative">
-                                          <div className="absolute left-10 top-1/2 -translate-y-1/2 text-right pr-8 space-y-12 -mt-16">
-                                            {items.map((item, index) => (
-                                              <motion.p
-                                                key={`skill-${index}`}
-                                                className={cn("text-muted-foreground", item.colorClass)}
-                                                initial={{ opacity: 0 }}
-                                                animate={{ opacity: 1 }}
-                                                transition={{ duration: 0.5, delay: index * 0.2 + 1 }}
-                                              >
-                                                {item.skill}
-                                              </motion.p>
-                                            ))}
-                                          </div>
-                                                      <div className="text-center -mt-98">
-                                                        <Image
-                                                          src="/logo.png"
-                                                          alt="SkillBridge Logo"
-                                                          width={512}
-                                                          height={512}
-                                                          className="mx-auto"
-                                                          unoptimized={true}
-                                                        />
-                                                      </div>                                          <div className="absolute right-10 top-1/2 -translate-y-1/2 text-left pl-8 space-y-12 -mt-16">
-                                            {items.map((item, index) => (
-                                              <motion.p
-                                                key={`job-${index}`}
-                                                className={cn("text-muted-foreground", item.colorClass)}
-                                                initial={{ opacity: 0 }}
-                                                animate={{ opacity: 1 }}
-                                                transition={{ duration: 0.5, delay: index * 0.2 + 1.5 }}
-                                              >
-                                                {item.job}
-                                              </motion.p>
-                                            ))}
-                                          </div>                            </div>      </div>
+        <div className="w-full relative">
+          <div className="absolute left-10 top-1/2 -translate-y-1/2 text-right pr-8 space-y-12 -mt-16">
+            {items.map((item, index) => (
+              <motion.p
+                key={`skill-${index}`}
+                className={cn("text-muted-foreground", item.colorClass)}
+                style={{
+                  opacity: skillOpacities[index],
+                  translateY: skillTranslateYs[index],
+                }}
+              >
+                {item.skill}
+              </motion.p>
+            ))}
+          </div>
+          <motion.div
+            className="text-center -mt-98"
+            style={{
+              opacity: imageOpacity,
+              scale: imageScale,
+            }}
+          >
+            <Image
+              src="/logo.png"
+              alt="SkillBridge Logo"
+              width={512}
+              height={512}
+              className="mx-auto"
+              unoptimized={true}
+            />
+          </motion.div>
+          <div className="absolute right-10 top-1/2 -translate-y-1/2 text-left pl-8 space-y-12 -mt-16">
+            {items.map((item, index) => (
+              <motion.p
+                key={`job-${index}`}
+                className={cn("text-muted-foreground", item.colorClass)}
+                style={{
+                  opacity: jobOpacities[index],
+                  translateY: jobTranslateYs[index],
+                }}
+              >
+                {item.job}
+              </motion.p>
+            ))}
+          </div>
+        </div>
+      </div>
       <svg
         width="1440"
         height="890"
