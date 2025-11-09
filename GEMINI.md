@@ -173,3 +173,57 @@ The SkillBridge brand color system is defined in `src/app/globals.css` as CSS cu
 | Skill Atlas Glow Gradient | `gradient-skill-atlas-start` | `gradient-skill-atlas-end` |
 | Achievement / Badge Gradient| `gradient-achievement-start` | `gradient-achievement-end` |
 | AI / Intelligence Gradient| `gradient-ai-start` | `gradient-ai-end` |
+
+### SkillBridge Dark Theme Color System
+
+#### ✅ Primary Colors (Core Identity – 4 colors)
+| Purpose          | Color Name            | Dark Theme Hex | Notes                                 |
+| ---------------- | --------------------- | -------------- | ------------------------------------- |
+| Primary Brand    | SkillBridge Blue      | `#60A5FA`      | Slightly lighter for visibility on dark bg |
+| Dark Variant     | Deep SkillBridge Blue | `#2563EB`      | Retains vibrancy for UI accents       |
+| Light Variant    | Sky SkillBridge Blue  | `#93C5FD`      | Subtle for backgrounds/hover states   |
+| Ultra-Light BG   | Mist Blue             | `#1E293B`      | Used as soft dark panel background    |
+
+#### ✅ Secondary Colors (UI Accents – 4 colors)
+| Purpose          | Color Name            | Dark Theme Hex | Notes                                   |
+| ---------------- | --------------------- | -------------- | --------------------------------------- |
+| Accent           | SkillBridge Cyan      | `#22D3EE`      | Bright cyan for threads, highlights     |
+| Highlight        | SkillBridge Purple    | `#A78BFA`      | Glowing highlights for interactive elements |
+| Action Buttons   | Vibrant Indigo        | `#6366F1`      | CTA buttons stand out                   |
+| Subtle Accent    | Soft Teal             | `#2DD4BF`      | Secondary info, node connections        |
+
+#### ✅ Semantic Colors (Meaningful Indicators – 6 colors)
+| Purpose                   | Color Name                | Dark Theme Hex | Notes                             |
+| ------------------------- | ------------------------- | -------------- | --------------------------------- |
+| Success / Completed Skill | Progress Green            | `#34D399`      | High contrast on dark bg          |
+| Success (Dark)            | Deep Green                | `#059669`      | For hover/secondary states        |
+| Warning / In Progress     | Progress Amber            | `#FBBF24`      | Visible even in low-light         |
+| Error / Blocked Skill     | Skill Red                 | `#F87171`      | Strong but readable               |
+| Info / System Notifications | Skill Info Blue           | `#60A5FA`      | Consistent with primary           |
+| Experience / XP Badge     | Gold Badge                | `#FCD34D`      | Shiny and noticeable              |
+
+#### ✅ Neutral Colors (Backgrounds, Text, Borders – 6 colors)
+| Purpose          | Color Name                 | Dark Theme Hex | Notes                               |
+| ---------------- | -------------------------- | -------------- | ----------------------------------- |
+| Background       | SkillBridge Dark BG        | `#0F172A`      | Main dark background                |
+| Surface / Panels | Slate Surface              | `#1E293B`      | Cards, panels, modal backgrounds    |
+| Light Border     | Soft Gray                  | `#334155`      | Subtle borders and dividers         |
+| Text Primary     | Slate Text                 | `#E2E8F0`      | Main text, high contrast          |
+| Text Secondary   | Muted Slate                | `#94A3B8`      | Subtext, less prominent info        |
+| Dark Mode Accent | Deep Navy                  | `#0E1A2B`      | Darker panels or top bars           |
+
+#### ✅ Gradients (Branding & Special Visuals – 4 gradients)
+| Purpose          | Gradient Name             | Dark Theme Variant     | Notes                               |
+| ---------------- | ------------------------- | ---------------------- | ----------------------------------- |
+| Brand Gradient   | SkillBridge Blue Gradient | `#2563EB` → `#60A5FA` | Hero sections, CTA buttons          |
+| Skill Atlas Glow | Thread Gradient           | `#22D3EE` → `#2DD4BF` | Nodes, connections, interactive glow |
+| Achievement / Badge | XP Gradient             | `#FCD34D` → `#FBBF24` | Badges, completed skills            |
+| AI / Intelligence | AI Gradient             | `#A78BFA` → `#6366F1` | Recommendation or AI features       |
+
+#### ✅ Usage Notes for Dark Theme
+
+*   **Backgrounds:** Main background = `#0F172A`, panels = `#1E293B`
+*   **Text:** Primary = `#E2E8F0`, Secondary = `#94A3B8`
+*   **Nodes:** Use bright primary or semantic colors for nodes to pop
+*   **Threads:** Use cyan gradient for visibility against dark background
+*   **Buttons / CTA:** Use vibrant indigo or primary blue for clarity

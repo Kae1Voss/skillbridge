@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { motion, MotionValue } from "framer-motion";
 import React from "react";
@@ -10,50 +11,53 @@ const transition = {
 
 export const GoogleGeminiEffect = ({
   pathLengths,
-  title,
-  description,
+  items,
   className,
-  leftText,
-  rightText,
 }: {
   pathLengths: MotionValue[];
-  title?: string;
-  description?: string;
+  items: {
+    skill: string;
+    job: string;
+    colorClass: string;
+  }[];
   className?: string;
-  leftText?: string[];
-  rightText?: string[];
 }) => {
   return (
     <div className={cn("sticky top-20 pt-20", className)}>
       <div className="absolute z-20 w-full h-full flex justify-center pt-80">
                             <div className="w-full relative">
                                           <div className="absolute left-10 top-1/2 -translate-y-1/2 text-right pr-8 space-y-12 -mt-16">
-                                            {leftText?.map((text, index) => (
+                                            {items.map((item, index) => (
                                               <motion.p
-                                                key={index}
-                                                className="text-muted-foreground"
+                                                key={`skill-${index}`}
+                                                className={cn("text-muted-foreground", item.colorClass)}
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
                                                 transition={{ duration: 0.5, delay: index * 0.2 + 1 }}
                                               >
-                                                {text}
+                                                {item.skill}
                                               </motion.p>
                                             ))}
                                           </div>
-                                                      <div className="text-center -mt-35">
-                                                        <h2 className="text-4xl md:text-6xl font-bold text-foreground">
-                                                          SkillBridge
-                                                        </h2>
+                                                      <div className="text-center -mt-98">
+                                                        <Image
+                                                          src="/logo.png"
+                                                          alt="SkillBridge Logo"
+                                                          width={512}
+                                                          height={512}
+                                                          className="mx-auto"
+                                                          unoptimized={true}
+                                                        />
                                                       </div>                                          <div className="absolute right-10 top-1/2 -translate-y-1/2 text-left pl-8 space-y-12 -mt-16">
-                                            {rightText?.map((text, index) => (
+                                            {items.map((item, index) => (
                                               <motion.p
-                                                key={index}
-                                                className="text-muted-foreground"
+                                                key={`job-${index}`}
+                                                className={cn("text-muted-foreground", item.colorClass)}
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
                                                 transition={{ duration: 0.5, delay: index * 0.2 + 1.5 }}
                                               >
-                                                {text}
+                                                {item.job}
                                               </motion.p>
                                             ))}
                                           </div>                            </div>      </div>

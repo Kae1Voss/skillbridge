@@ -51,6 +51,31 @@
   --gradient-ai-start: #8B5CF6;
   --gradient-ai-end: #4F46E5;
 
+  /*
+    * SkillBridge Dark Theme Color System
+    * --------------------------------------------------------------------------------
+  */
+  --dark-primary-brand: #60A5FA;
+  --dark-primary-dark: #2563EB;
+  --dark-primary-light: #93C5FD;
+  --dark-primary-ultralight: #1E293B;
+  --dark-secondary-accent: #22D3EE;
+  --dark-secondary-highlight: #A78BFA;
+  --dark-secondary-action: #6366F1;
+  --dark-secondary-subtle: #2DD4BF;
+  --dark-semantic-success: #34D399;
+  --dark-semantic-success-dark: #059669;
+  --dark-semantic-warning: #FBBF24;
+  --dark-semantic-error: #F87171;
+  --dark-semantic-info: #60A5FA;
+  --dark-semantic-xp: #FCD34D;
+  --dark-neutral-background: #0F172A;
+  --dark-neutral-surface: #1E293B;
+  --dark-neutral-border: #334155;
+  --dark-neutral-text-primary: #E2E8F0;
+  --dark-neutral-text-secondary: #94A3B8;
+  --dark-neutral-dark-bg: #0E1A2B;
+
   /* ShadCN UI Kit Colors */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -142,35 +167,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--dark-neutral-background);
+  --foreground: var(--dark-neutral-text-primary);
+  --card: var(--dark-neutral-surface);
+  --card-foreground: var(--dark-neutral-text-primary);
+  --popover: var(--dark-neutral-surface);
+  --popover-foreground: var(--dark-neutral-text-primary);
+  --primary: var(--dark-primary-brand);
+  --primary-foreground: var(--dark-neutral-dark-bg);
+  --secondary: var(--dark-neutral-surface);
+  --secondary-foreground: var(--dark-neutral-text-primary);
+  --muted: var(--dark-neutral-surface);
+  --muted-foreground: var(--dark-neutral-text-secondary);
+  --accent: var(--dark-secondary-highlight);
+  --accent-foreground: var(--dark-neutral-text-primary);
+  --destructive: var(--dark-semantic-error);
+  --border: var(--dark-neutral-border);
+  --input: var(--dark-neutral-border);
+  --ring: var(--dark-primary-brand);
 }
 
 @layer base {
@@ -180,4 +194,9 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+::view-transition-old(root), ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }
