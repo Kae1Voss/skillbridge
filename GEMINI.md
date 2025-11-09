@@ -120,3 +120,56 @@ If you encounter an error related to script execution being disabled on your sys
 *   **Utilities:** Utility functions are located in `src/lib/utils.ts`.
 *   **Testing:** There are no testing practices defined in the project yet.
 *   **Contribution:** There are no contribution guidelines defined in the project yet.
+
+## Color System
+
+The SkillBridge brand color system is defined in `src/app/globals.css` as CSS custom properties.
+
+### Primary Colors (Core Identity)
+
+| Purpose          | Color Name            | Hex       |
+| ---------------- | --------------------- | --------- |
+| Primary Brand    | `primary-brand`       | `#3B82F6` |
+| Dark Variant     | `primary-dark`        | `#2563EB` |
+| Light Variant    | `primary-light`       | `#60A5FA` |
+| Ultra-Light BG   | `primary-ultralight`  | `#D0E2FF` |
+
+### Secondary Colors (UI Accents)
+
+| Purpose          | Color Name            | Hex       |
+| ---------------- | --------------------- | --------- |
+| Accent           | `secondary-accent`    | `#06B6D4` |
+| Highlight        | `secondary-highlight` | `#8B5CF6` |
+| Action Buttons   | `secondary-action`    | `#4F46E5` |
+| Subtle Accent    | `secondary-subtle`    | `#5EEAD4` |
+
+### Semantic Colors (Meaningful Indicators)
+
+| Purpose                   | Color Name                | Hex       |
+| ------------------------- | ------------------------- | --------- |
+| Success / Completed Skill | `semantic-success`        | `#10B981` |
+| Success (Dark)            | `semantic-success-dark`   | `#059669` |
+| Warning / In Progress     | `semantic-warning`        | `#F59E0B` |
+| Error / Blocked Skill     | `semantic-error`          | `#EF4444` |
+| Info / System Notifications | `semantic-info`           | `#3B82F6` |
+| Experience / XP Badge     | `semantic-xp`             | `#FACC15` |
+
+### Neutral Colors (Backgrounds, Text, Borders)
+
+| Purpose          | Color Name                 | Hex       |
+| ---------------- | -------------------------- | --------- |
+| Background       | `neutral-background`       | `#F8FAFC` |
+| Surface          | `neutral-surface`          | `#F1F5F9` |
+| Light Border     | `neutral-border`           | `#E2E8F0` |
+| Text Primary     | `neutral-text-primary`     | `#475569` |
+| Text Secondary   | `neutral-text-secondary`   | `#64748B` |
+| Dark Mode BG     | `neutral-dark-bg`          | `#0F172A` |
+
+### Gradients
+
+| Name                      | Start Color        | End Color          |
+| ------------------------- | ------------------ | ------------------ |
+| SkillBridge Brand Gradient| `gradient-brand-start` | `gradient-brand-end` |
+| Skill Atlas Glow Gradient | `gradient-skill-atlas-start` | `gradient-skill-atlas-end` |
+| Achievement / Badge Gradient| `gradient-achievement-start` | `gradient-achievement-end` |
+| AI / Intelligence Gradient| `gradient-ai-start` | `gradient-ai-end` |

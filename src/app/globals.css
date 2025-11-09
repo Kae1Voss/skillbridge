@@ -2,11 +2,56 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
+@theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /*
+    * SkillBridge Brand Color System
+    * --------------------------------------------------------------------------------
+  */
+
+  /* Primary Colors */
+  --color-primary-brand: #3B82F6; /* SkillBridge Blue */
+  --color-primary-dark: #2563EB; /* Deep SkillBridge Blue */
+  --color-primary-light: #60A5FA; /* Sky SkillBridge Blue */
+  --color-primary-ultralight: #D0E2FF; /* Mist Blue */
+
+  /* Secondary Colors */
+  --color-secondary-accent: #06B6D4; /* SkillBridge Cyan */
+  --color-secondary-highlight: #8B5CF6; /* SkillBridge Purple */
+  --color-secondary-action: #4F46E5; /* Vibrant Indigo */
+  --color-secondary-subtle: #5EEAD4; /* Soft Teal */
+
+  /* Semantic Colors */
+  --color-semantic-success: #10B981; /* Progress Green */
+  --color-semantic-success-dark: #059669; /* Deep Green */
+  --color-semantic-warning: #F59E0B; /* Progress Amber */
+  --color-semantic-error: #EF4444; /* Skill Red */
+  --color-semantic-info: #3B82F6; /* Skill Info Blue */
+  --color-semantic-xp: #FACC15; /* Gold Badge */
+
+  /* Neutral Colors */
+  --color-neutral-background: #F8FAFC; /* SkillBridge White */
+  --color-neutral-surface: #F1F5F9; /* Slate Surface */
+  --color-neutral-border: #E2E8F0; /* Soft Gray */
+  --color-neutral-text-primary: #475569; /* Slate Text */
+  --color-neutral-text-secondary: #64748B; /* Muted Slate */
+  --color-neutral-dark-bg: #0F172A; /* Deep Navy */
+
+  /* Gradients (defined by their start and end colors) */
+  --gradient-brand-start: #2563EB;
+  --gradient-brand-end: #3B82F6;
+  --gradient-skill-atlas-start: #3B82F6;
+  --gradient-skill-atlas-end: #06B6D4;
+  --gradient-achievement-start: #FACC15;
+  --gradient-achievement-end: #F59E0B;
+  --gradient-ai-start: #8B5CF6;
+  --gradient-ai-end: #4F46E5;
+
+  /* ShadCN UI Kit Colors */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);

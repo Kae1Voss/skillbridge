@@ -34,10 +34,7 @@ export const Header = () => {
           logo="/logo-icon.png"
           logoAlt="SkillBridge"
           items={navItems}
-                          baseColor="#426adf"
-                          pillColor="#f0f0f0"
-                          hoveredPillTextColor="#f0f0f0"
-                          pillTextColor="#426adf"        />
+        />
       </div>
     </header>
   );
