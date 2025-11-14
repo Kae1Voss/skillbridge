@@ -1,4 +1,3 @@
-
 export const HowItWorks = () => {
   return (
     <section id="how-it-works" className="w-full py-12 md:py-24 lg:py-32 bg-background">

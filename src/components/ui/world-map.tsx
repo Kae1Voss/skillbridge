@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { motion } from "motion/react";
 import DottedMap from "dotted-map";
+import Image from "next/image";
 
 import { useTheme } from "next-themes";
 
@@ -21,6 +22,7 @@ export default function WorldMap({
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
@@ -30,13 +32,22 @@ export default function WorldMap({
     if (!resolvedTheme) return "";
     return map.getSVG({
       radius: 0.22,
-      color: resolvedTheme === "dark" ? "#334155" : "#E2E8F0", // Dark: Soft Gray, Light: Neutral Border
+      color: resolvedTheme === "dark" ? "#334155" : "#64748B", // Dark: Soft Gray, Light: Neutral Text Secondary
       shape: "circle",
       backgroundColor: "transparent",
     });
   }, [map, resolvedTheme]);
 
   const themedLineColor = resolvedTheme === "dark" ? "#22D3EE" : "#06B6D4"; // Dark: SkillBridge Cyan, Light: Secondary Accent
+
+  const uniquePoints = useMemo(() => {
+    const points = new Map<string, { lat: number; lng: number; label?: string }>();
+    dots.forEach((dot) => {
+      if (dot.start.label) points.set(dot.start.label, dot.start);
+      if (dot.end.label) points.set(dot.end.label, dot.end);
+    });
+    return Array.from(points.values());
+  }, [dots]);
 
   const projectPoint = (lat: number, lng: number) => {
     const x = (lng + 180) * (210 / 360);
@@ -59,12 +70,12 @@ export default function WorldMap({
 
   return (
     <div className="w-full aspect-[2/1] bg-white dark:bg-[var(--neutral-dark-bg)] rounded-lg relative font-sans">
-      <img
+      <Image
         src={`data:image/svg+xml;utf8,${encodeURIComponent(svgMap)}`}
         className="h-full w-full [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)] pointer-events-none select-none"
         alt="world map"
-        height="495"
-        width="1056"
+        height={495}
+        width={1056}
         draggable={false}
       />
       <svg
@@ -81,7 +92,7 @@ export default function WorldMap({
                 d={createCurvedPath(startPoint, endPoint)}
                 fill="none"
                 stroke="url(#path-gradient)"
-                strokeWidth="0.5"
+                strokeWidth="0.2"
                 initial={{
                   pathLength: 0,
                 }}
@@ -108,28 +119,18 @@ export default function WorldMap({
           </linearGradient>
         </defs>
 
-        {dots.map((dot, i) => (
-          <g key={`points-group-${i}`}>
-            <g key={`start-${i}`}>
-              <circle
-                cx={projectPoint(dot.start.lat, dot.start.lng).x}
-                cy={projectPoint(dot.start.lat, dot.start.lng).y}
-                r="0.5"
-                fill={themedLineColor}
-              />
-              <circle
-                cx={projectPoint(dot.start.lat, dot.start.lng).x}
-                cy={projectPoint(dot.start.lat, dot.start.lng).y}
-                r="0.5"
-                fill={themedLineColor}
-                opacity="0.5"
-              >
+        {uniquePoints.map((point, i) => {
+          const { x, y } = projectPoint(point.lat, point.lng);
+          return (
+            <g key={`point-group-${i}`}>
+              <circle cx={x} cy={y} r="0.5" fill={themedLineColor} />
+              <circle cx={x} cy={y} r="0.5" fill={themedLineColor} opacity="0.5">
                 <animate
                   attributeName="r"
                   from="0.5"
                   to="2"
                   dur="1.5s"
-                  begin="0s"
+                  begin={`${i * 0.1}s`}
                   repeatCount="indefinite"
                 />
                 <animate
@@ -137,45 +138,26 @@ export default function WorldMap({
                   from="0.5"
                   to="0"
                   dur="1.5s"
-                  begin="0s"
+                  begin={`${i * 0.1}s`}
                   repeatCount="indefinite"
                 />
               </circle>
+              {point.label && (
+                <text
+                  x={x + 1}
+                  y={y + 0.5}
+                  fontSize="2"
+                  fill={themedLineColor}
+                  style={{
+                    textShadow: "0 0 2px black, 0 0 2px black, 0 0 2px black",
+                  }}
+                >
+                  {point.label}
+                </text>
+              )}
             </g>
-            <g key={`end-${i}`}>
-              <circle
-                cx={projectPoint(dot.end.lat, dot.end.lng).x}
-                cy={projectPoint(dot.end.lat, dot.end.lng).y}
-                r="0.5"
-                fill={themedLineColor}
-              />
-              <circle
-                cx={projectPoint(dot.end.lat, dot.end.lng).x}
-                cy={projectPoint(dot.end.lat, dot.end.lng).y}
-                r="0.5"
-                fill={themedLineColor}
-                opacity="0.5"
-              >
-                <animate
-                  attributeName="r"
-                  from="0.5"
-                  to="2"
-                  dur="1.5s"
-                  begin="0s"
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="opacity"
-                  from="0.5"
-                  to="0"
-                  dur="1.5s"
-                  begin="0s"
-                  repeatCount="indefinite"
-                />
-              </circle>
-            </g>
-          </g>
-        ))}
+          );
+        })}
       </svg>
     </div>
   );

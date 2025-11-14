@@ -1,3 +1,4 @@
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -5,12 +6,12 @@ import { Button } from "@/components/ui/button";
 
 export const Hero = () => {
   return (
-    <section className="relative w-full py-24 md:py-32 lg:py-40 xl:py-48 bg-background">
+    <section className="relative w-full h-screen bg-background">
       <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]"></div>
       <div className="absolute top-0 left-0 -z-10 h-full w-full bg-gradient-to-br from-primary-ultralight via-transparent to-secondary-accent opacity-30 dark:opacity-10"></div>
 
-      <div className="container px-4 md:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px] mx-auto">
+      <div className="container mx-auto px-4 md:px-6 h-full">
+        <div className="grid grid-cols-2 items-center h-full">
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold tracking-tighter text-foreground sm:text-5xl xl:text-6xl/none">
@@ -40,13 +41,15 @@ export const Hero = () => {
               </Button>
             </div>
           </div>
-          <Image
-            src="/hero-background.jpg"
-            alt="Hero"
-            width="1200"
-            height="800"
-            className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last lg:aspect-square shadow-2xl"
-          />
+          <div className="h-full">
+            <Image
+              src="/hero-background.jpg"
+              alt="Hero"
+              width="1200"
+              height="800"
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
       </div>
     </section>

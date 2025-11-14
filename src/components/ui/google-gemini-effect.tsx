@@ -25,11 +25,11 @@ export const GoogleGeminiEffect = ({
   scrollYProgress: MotionValue<number>;
 }) => {
   // Staggered animations for skills
-  const skillOpacity1 = useTransform(scrollYProgress, [0.05, 0.15], [0, 1]);
-  const skillOpacity2 = useTransform(scrollYProgress, [0.07, 0.17], [0, 1]);
-  const skillOpacity3 = useTransform(scrollYProgress, [0.09, 0.19], [0, 1]);
-  const skillOpacity4 = useTransform(scrollYProgress, [0.11, 0.21], [0, 1]);
-  const skillOpacity5 = useTransform(scrollYProgress, [0.13, 0.23], [0, 1]);
+  const skillOpacity1 = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
+  const skillOpacity2 = useTransform(scrollYProgress, [0.05, 0.15], [0, 1]);
+  const skillOpacity3 = useTransform(scrollYProgress, [0.1, 0.2], [0, 1]);
+  const skillOpacity4 = useTransform(scrollYProgress, [0.15, 0.25], [0, 1]);
+  const skillOpacity5 = useTransform(scrollYProgress, [0.2, 0.3], [0, 1]);
   const skillOpacities = [
     skillOpacity1,
     skillOpacity2,
@@ -38,11 +38,11 @@ export const GoogleGeminiEffect = ({
     skillOpacity5,
   ];
 
-  const skillTranslateY1 = useTransform(scrollYProgress, [0.05, 0.15], [20, 0]);
-  const skillTranslateY2 = useTransform(scrollYProgress, [0.07, 0.17], [20, 0]);
-  const skillTranslateY3 = useTransform(scrollYProgress, [0.09, 0.19], [20, 0]);
-  const skillTranslateY4 = useTransform(scrollYProgress, [0.11, 0.21], [20, 0]);
-  const skillTranslateY5 = useTransform(scrollYProgress, [0.13, 0.23], [20, 0]);
+  const skillTranslateY1 = useTransform(scrollYProgress, [0, 0.1], [20, 0]);
+  const skillTranslateY2 = useTransform(scrollYProgress, [0.05, 0.15], [20, 0]);
+  const skillTranslateY3 = useTransform(scrollYProgress, [0.1, 0.2], [20, 0]);
+  const skillTranslateY4 = useTransform(scrollYProgress, [0.15, 0.25], [20, 0]);
+  const skillTranslateY5 = useTransform(scrollYProgress, [0.2, 0.3], [20, 0]);
   const skillTranslateYs = [
     skillTranslateY1,
     skillTranslateY2,
@@ -52,15 +52,15 @@ export const GoogleGeminiEffect = ({
   ];
 
   // Animation for the central image
-  const imageOpacity = useTransform(scrollYProgress, [0.25, 0.35], [0, 1]);
-  const imageScale = useTransform(scrollYProgress, [0.25, 0.35], [0.8, 1]);
+  const imageOpacity = useTransform(scrollYProgress, [0.3, 0.4], [0, 1]);
+  const imageScale = useTransform(scrollYProgress, [0.3, 0.4], [0.8, 1]);
 
   // Staggered animations for jobs
-  const jobOpacity1 = useTransform(scrollYProgress, [0.35, 0.45], [0, 1]);
-  const jobOpacity2 = useTransform(scrollYProgress, [0.37, 0.47], [0, 1]);
-  const jobOpacity3 = useTransform(scrollYProgress, [0.39, 0.49], [0, 1]);
-  const jobOpacity4 = useTransform(scrollYProgress, [0.41, 0.51], [0, 1]);
-  const jobOpacity5 = useTransform(scrollYProgress, [0.43, 0.53], [0, 1]);
+  const jobOpacity1 = useTransform(scrollYProgress, [0.4, 0.5], [0, 1]);
+  const jobOpacity2 = useTransform(scrollYProgress, [0.45, 0.55], [0, 1]);
+  const jobOpacity3 = useTransform(scrollYProgress, [0.5, 0.6], [0, 1]);
+  const jobOpacity4 = useTransform(scrollYProgress, [0.55, 0.65], [0, 1]);
+  const jobOpacity5 = useTransform(scrollYProgress, [0.6, 0.7], [0, 1]);
   const jobOpacities = [
     jobOpacity1,
     jobOpacity2,
@@ -69,11 +69,11 @@ export const GoogleGeminiEffect = ({
     jobOpacity5,
   ];
 
-  const jobTranslateY1 = useTransform(scrollYProgress, [0.35, 0.45], [20, 0]);
-  const jobTranslateY2 = useTransform(scrollYProgress, [0.37, 0.47], [20, 0]);
-  const jobTranslateY3 = useTransform(scrollYProgress, [0.39, 0.49], [20, 0]);
-  const jobTranslateY4 = useTransform(scrollYProgress, [0.41, 0.51], [20, 0]);
-  const jobTranslateY5 = useTransform(scrollYProgress, [0.43, 0.53], [20, 0]);
+  const jobTranslateY1 = useTransform(scrollYProgress, [0.4, 0.5], [20, 0]);
+  const jobTranslateY2 = useTransform(scrollYProgress, [0.45, 0.55], [20, 0]);
+  const jobTranslateY3 = useTransform(scrollYProgress, [0.5, 0.6], [20, 0]);
+  const jobTranslateY4 = useTransform(scrollYProgress, [0.55, 0.65], [20, 0]);
+  const jobTranslateY5 = useTransform(scrollYProgress, [0.6, 0.7], [20, 0]);
   const jobTranslateYs = [
     jobTranslateY1,
     jobTranslateY2,

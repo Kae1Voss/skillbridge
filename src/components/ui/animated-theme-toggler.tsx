@@ -21,6 +21,7 @@ export const AnimatedThemeToggler = ({
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true)
   }, [])
 
@@ -29,13 +30,13 @@ export const AnimatedThemeToggler = ({
 
     const newTheme = resolvedTheme === "dark" ? "light" : "dark"
 
-    // @ts-ignore
+    // @ts-expect-error: View transitions API is not yet standard
     if (!document.startViewTransition) {
       setTheme(newTheme)
       return
     }
 
-    // @ts-ignore
+    // @ts-expect-error: View transitions API is not yet standard
     const transition = document.startViewTransition(() => {
       setTheme(newTheme)
     })
@@ -51,7 +52,7 @@ export const AnimatedThemeToggler = ({
       Math.max(top, window.innerHeight - top)
     )
 
-    // @ts-ignore
+    // @ts-expect-error: View transitions API is not yet standard
     document.documentElement.animate(
       {
         clipPath: [
