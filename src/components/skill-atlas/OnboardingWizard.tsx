@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Search, User as UserIcon, Briefcase, Sparkles, Zap, Shield, Crown, Lock, Mail, Loader2, Save } from "lucide-react";
@@ -29,6 +30,7 @@ export const OnboardingWizard = ({ onComplete, initialOccupation }: OnboardingWi
   const [occupationSuggestions, setOccupationSuggestions] = useState<EscoSearchResult[]>([]);
   const [specialization, setSpecialization] = useState("");
   const [experience, setExperience] = useState<ExperienceLevel>('beginner');
+  const router = useRouter();
   
   // Auth State
   const [user, setUser] = useState<any>(null);
@@ -82,10 +84,9 @@ export const OnboardingWizard = ({ onComplete, initialOccupation }: OnboardingWi
           });
 
           if (error) throw error;
-          userId = newUser?.id;
           
-          // Wait for trigger
-          if (userId) await new Promise(r => setTimeout(r, 1000));
+          router.push(`/auth/verify?email=${email}`);
+          return; // Stop execution here until OTP is verified
       }
 
       if (userId) {

@@ -36,7 +36,8 @@ export default function LoginPage() {
           password,
         });
         if (error) throw error;
-        setMessage({ text: "Account created! Please check your email to verify.", type: 'success' });
+        // Redirect to OTP page
+        router.push(`/auth/verify?email=${email}`);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
