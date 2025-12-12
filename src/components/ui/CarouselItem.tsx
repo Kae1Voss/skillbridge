@@ -22,7 +22,8 @@ export const CarouselItem = ({
 
   return (
     <div className="w-screen h-full flex-shrink-0">
-      {React.cloneElement(children as React.ReactElement, {
+      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+      {React.cloneElement(children as React.ReactElement<any>, {
         scrollProgress: childScrollProgress,
       })}
     </div>

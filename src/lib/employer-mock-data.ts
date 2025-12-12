@@ -1,0 +1,52 @@
+// A larger, more diverse set of mock candidates for a richer demo experience.
+
+export const mockCandidates = [
+    { id: 1, name: "Elena Rodriguez", avatar: "/avatar1.png", role: "React Frontend Developer", progress: 85, skills: ["React", "TypeScript", "Next.js", "GraphQL", "CI/CD"], location: "Madrid, Spain" },
+    { id: 2, name: "Kenji Tanaka", avatar: "/avatar2.png", role: "Python Backend Engineer", progress: 92, skills: ["Python", "Django", "FastAPI", "PostgreSQL", "Docker"], location: "Tokyo, Japan" },
+    { id: 3, name: "Aisha Williams", avatar: "/avatar3.png", role: "Full-Stack Cloud Developer", progress: 78, skills: ["AWS", "Serverless", "Node.js", "React", "DynamoDB"], location: "Lagos, Nigeria" },
+    { id: 4, name: "Marcus Chen", avatar: "/avatar1.png", role: "Unreal Engine Games Developer", progress: 95, skills: ["C++", "Unreal Engine 5", "Blueprints", "Physics", "AI"], location: "San Francisco, USA" },
+    { id: 5, name: "Freja Nielsen", avatar: "/avatar2.png", role: "Data Scientist", progress: 88, skills: ["Python", "PyTorch", "Pandas", "Scikit-learn", "SQL"], location: "Copenhagen, Denmark" },
+    { id: 6, name: "Liam O'Connell", avatar: "/avatar3.png", role: "iOS Engineer", progress: 91, skills: ["Swift", "UIKit", "SwiftUI", "CoreData", "XCTest"], location: "Dublin, Ireland" },
+    { id: 7, name: "Sofia Bianchi", avatar: "/avatar1.png", role: "Android Developer", progress: 82, skills: ["Kotlin", "Jetpack Compose", "Coroutines", "Room", "Android SDK"], location: "Rome, Italy" },
+    { id: 8, name: "Carlos Silva", avatar: "/avatar2.png", role: "DevOps Engineer", progress: 89, skills: ["Kubernetes", "Terraform", "Jenkins", "Prometheus", "GCP"], location: "São Paulo, Brazil" },
+    { id: 9, name: "Isabella Rossi", avatar: "/avatar3.png", role: "UI/UX Designer", progress: 94, skills: ["Figma", "User Research", "Prototyping", "Design Systems", "HTML/CSS"], location: "Milan, Italy" },
+    { id: 10, name: "Omar Al-Farsi", avatar: "/avatar1.png", role: "Cybersecurity Analyst", progress: 86, skills: ["Penetration Testing", "SIEM", "Wireshark", "Metasploit", "Python"], location: "Dubai, UAE" },
+    { id: 11, name: "Nkechi Adebayo", avatar: "/avatar2.png", role: "React Frontend Developer", progress: 79, skills: ["React", "Redux", "JavaScript", "CSS", "Jest"], location: "Abuja, Nigeria" },
+    { id: 12, name: "Johnathan Smith", avatar: "/avatar3.png", role: "Python Backend Engineer", progress: 84, skills: ["Python", "Flask", "SQLAlchemy", "Redis", "Celery"], location: "London, UK" },
+    { id: 13, name: "Mei Lin", avatar: "/avatar1.png", role: "Data Scientist", progress: 93, skills: ["Python", "TensorFlow", "Keras", "SQL", "BigQuery"], location: "Singapore" },
+    { id: 14, name: "David Garcia", avatar: "/avatar2.png", role: "Unreal Engine Games Developer", progress: 81, skills: ["C++", "Unreal Engine 4", "Blueprints", "HLSL", "3D Math"], location: "Austin, USA" },
+    { id: 15, name: "Chloe Dubois", avatar: "/avatar3.png", role: "Full-Stack Cloud Developer", progress: 87, skills: ["Azure", "C#", ".NET", "React", "CosmosDB"], location: "Paris, France" },
+    { id: 16, name: "Ben Carter", avatar: "/avatar1.png", role: "iOS Engineer", progress: 95, skills: ["Swift", "SwiftUI", "Combine", "CoreML", "Fastlane"], location: "New York, USA" },
+    { id: 17, name: "Anika Sharma", avatar: "/avatar2.png", role: "Android Developer", progress: 89, skills: ["Kotlin", "Jetpack Compose", "Dagger", "Retrofit", "Espresso"], location: "Bengaluru, India" },
+    { id: 18, name: "Lucas Müller", avatar: "/avatar3.png", role: "DevOps Engineer", progress: 92, skills: ["Kubernetes", "Ansible", "GitLab CI", "Grafana", "AWS"], location: "Berlin, Germany" },
+    { id: 19, name: "Hana Kim", avatar: "/avatar1.png", role: "UI/UX Designer", progress: 96, skills: ["Figma", "Adobe XD", "Wireframing", "User Journey", "A/B Testing"], location: "Seoul, South Korea" },
+    { id: 20, name: "Mohammed Ali", avatar: "/avatar2.png", role: "Cybersecurity Analyst", progress: 83, skills: ["Network Security", "Splunk", "Python", "Cryptography", "ISO 27001"], location: "Riyadh, Saudi Arabia" },
+    { id: 21, name: "Olivia Taylor", avatar: "/avatar3.png", role: "React Frontend Developer", progress: 90, skills: ["React", "TypeScript", "Tailwind CSS", "React Query", "Vite"], location: "Sydney, Australia" },
+    { id: 22, name: "William Jones", avatar: "/avatar1.png", role: "Python Backend Engineer", progress: 78, skills: ["Python", "FastAPI", "MongoDB", "Pytest", "Docker"], location: "Toronto, Canada" },
+    { id: 23, name: "Ava Chen", avatar: "/avatar2.png", role: "Data Scientist", progress: 91, skills: ["Python", "R", "SQL", "Tableau", "Machine Learning"], location: "Vancouver, Canada" },
+    { id: 24, name: "James Wilson", avatar: "/avatar3.png", role: "Unreal Engine Games Developer", progress: 88, skills: ["C++", "Unreal Engine 5", "Niagara", "GAS", "Replication"], location: "Manchester, UK" },
+    { id: 25, name: "Sophia Martinez", avatar: "/avatar1.png", role: "Full-Stack Cloud Developer", progress: 82, skills: ["GCP", "Go", "Vue.js", "Firestore", "Kubernetes"], location: "Mexico City, Mexico" },
+    { id: 26, name: "Noah Brown", avatar: "/avatar2.png", role: "iOS Engineer", progress: 94, skills: ["Swift", "SwiftUI", "ARKit", "Metal", "Core Animation"], location: "Los Angeles, USA" },
+    { id: 27, name: "Emma Johnson", avatar: "/avatar3.png", role: "Android Developer", progress: 85, skills: ["Kotlin", "XML", "Dagger-Hilt", "RxJava", "JUnit"], location: "Chicago, USA" },
+    { id: 28, name: "Liam Miller", avatar: "/avatar1.png", role: "DevOps Engineer", progress: 90, skills: ["AWS", "Terraform", "Docker Swarm", "ELK Stack", "Python"], location: "Seattle, USA" },
+    { id: 29, name: "Isabella Garcia", avatar: "/avatar2.png", role: "UI/UX Designer", progress: 97, skills: ["Figma", "Principle", "Lottie", "Interaction Design", "Accessibility"], location: "Barcelona, Spain" },
+    { id: 30, name: "Ethan Martinez", avatar: "/avatar3.png", role: "Cybersecurity Analyst", progress: 88, skills: ["Threat Intelligence", "Reverse Engineering", "PowerShell", "Ghidra", "Red Teaming"], location: "Washington D.C., USA" },
+    { id: 31, name: "Zoe Patel", avatar: "/avatar1.png", role: "React Frontend Developer", progress: 81, skills: ["React", "JavaScript", "Styled-Components", "Webpack", "Cypress"], location: "Mumbai, India" },
+    { id: 32, name: "Leo Dubois", avatar: "/avatar2.png", role: "Python Backend Engineer", progress: 86, skills: ["Python", "Django REST", "Celery", "RabbitMQ", "PostgreSQL"], location: "Brussels, Belgium" },
+    { id: 33, name: "Mia Schmidt", avatar: "/avatar3.png", role: "Data Scientist", progress: 95, skills: ["Python", "Spark", "Kafka", "Airflow", "MLOps"], location: "Munich, Germany" },
+    { id: 34, name: "Daniel Kim", avatar: "/avatar1.png", role: "Unreal Engine Games Developer", progress: 84, skills: ["C++", "Unreal Engine 5", "Animation Blueprints", "C++ AI", "Memory Management"], location: "Busan, South Korea" },
+    { id: 35, name: "Grace Lee", avatar: "/avatar2.png", role: "Full-Stack Cloud Developer", progress: 89, skills: ["AWS Lambda", "Python", "Vue.js", "Amplify", "Cognito"], location: "Auckland, New Zealand" },
+    { id: 36, name: "Jakob Wagner", avatar: "/avatar3.png", role: "Embedded Systems Engineer", progress: 92, skills: ["C", "C++", "RTOS", "Linux Kernel", "Yocto"], location: "Vienna, Austria"},
+    { id: 37, name: "Fatima Al-Jamil", avatar: "/avatar1.png", role: "Machine Learning Engineer", progress: 90, skills: ["Python", "TensorFlow", "Kubeflow", "Docker", "GCP"], location: "Doha, Qatar"},
+    { id: 38, name: "Alejandro Rojas", avatar: "/avatar2.png", role: "Blockchain Developer", progress: 87, skills: ["Solidity", "Hardhat", "Ethers.js", "Vyper", "IPFS"], location: "Bogotá, Colombia"},
+];
+
+
+export const mockCompany = {
+    name: "Innovatech Solutions",
+    website: "innovatech.io",
+    logo: "/logo.png",
+    industry: "Enterprise SaaS",
+    size: "51-200 employees",
+    description: "Innovatech Solutions is a leading provider of cloud-based software that helps businesses streamline their operations and accelerate growth. We're on a mission to build the future of work."
+};

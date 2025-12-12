@@ -6,6 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/animate-ui/components/radix/accordion";
+import { motion } from "framer-motion";
 
 const faqItems = [
   {
@@ -32,8 +33,9 @@ const faqItems = [
 
 export const Faq = () => {
   return (
-    <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
-      <div className="container mx-auto px-4 md:px-6">
+    <section className="w-full py-12 md:py-24 lg:py-32 bg-background relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_center,var(--primary-ultralight)_0%,transparent_70%)] opacity-10 dark:opacity-5 pointer-events-none" />
+      <div className="container mx-auto px-4 md:px-6 relative">
         <div className="flex flex-col items-center justify-center space-y-4 text-center">
           <div className="space-y-2">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl text-foreground">
@@ -45,16 +47,24 @@ export const Faq = () => {
           </div>
         </div>
         <div className="mx-auto w-full max-w-3xl mt-12">
-          <Accordion type="single" collapsible className="w-full">
+          <Accordion type="single" collapsible className="w-full space-y-4">
             {faqItems.map((item, index) => (
-              <AccordionItem value={`item-${index}`} key={index}>
-                <AccordionTrigger className="text-lg font-medium text-foreground hover:no-underline">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-base">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+              >
+                <AccordionItem value={`item-${index}`} className="border rounded-lg px-4 bg-card/30 backdrop-blur-sm">
+                  <AccordionTrigger className="text-lg font-medium text-foreground hover:no-underline hover:text-primary transition-colors py-4">
+                    {item.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground text-base pb-4">
+                    {item.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              </motion.div>
             ))}
           </Accordion>
         </div>

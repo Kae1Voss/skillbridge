@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import Marquee from "@/components/ui/marquee";
 
 const partners = [
   { name: "Coursera", logo: "coursera.svg" },
@@ -18,23 +19,20 @@ export const Partners = () => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
   return (
-    <section className="w-full py-12 md:py-24 lg:py-32">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex flex-col items-center justify-center space-y-4 text-center">
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl text-foreground">
-              Our Partners
-            </h2>
-            <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              We partner with the world&apos;s leading learning platforms to bring you the best courses.
-            </p>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center justify-center mt-12">
+    <section className="w-full py-12 md:py-20 overflow-hidden">
+      <div className="container mx-auto px-4 md:px-6 mb-8">
+        <p className="text-center text-sm font-medium text-muted-foreground uppercase tracking-widest">
+          Trusted by leading learning platforms
+        </p>
+      </div>
+      
+      <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
+        <Marquee pauseOnHover className="[--duration:20s]">
           {partners.map((partner) => {
             const src =
               resolvedTheme === "dark"
@@ -42,22 +40,24 @@ export const Partners = () => {
                 : `/logos/${partner.logo}`;
 
             return (
-              <div key={partner.name} className="flex justify-center">
+              <div key={partner.name} className="mx-8 flex items-center justify-center grayscale hover:grayscale-0 transition-all duration-300 opacity-70 hover:opacity-100">
                 {mounted ? (
                   <Image
                     src={src}
                     alt={partner.name}
-                    width={150}
-                    height={50}
-                    className="object-contain"
+                    width={140}
+                    height={40}
+                    className="object-contain h-10 w-auto"
                   />
                 ) : (
-                  <div style={{ width: 150, height: 50 }} />
+                  <div className="h-10 w-32 bg-muted/20 animate-pulse rounded" />
                 )}
               </div>
             );
           })}
-        </div>
+        </Marquee>
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-background dark:from-background"></div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-background dark:from-background"></div>
       </div>
     </section>
   );

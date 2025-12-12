@@ -6,8 +6,8 @@ import React from "react";
 
 const transition = {
   duration: 10,
-  ease: "linear",
-};
+  ease: "easeInOut",
+} as const;
 
 export const GoogleGeminiEffect = ({
   pathLengths,

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"; // Assuming cn utility is in this path
 interface NavItem {
   name: string;
   link: string;
-  icon?: JSX.Element;
+  icon?: React.ReactNode;
 }
 
 interface FloatingNavProps {

@@ -1,20 +1,32 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 export const Header = () => {
-  const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const [visible, setVisible] = useState(true);
+  const lastScrollY = useRef(0);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  useMotionValueEvent(scrollYProgress, "change", (current) => {
+    if (typeof current === "number") {
+      const direction = current - lastScrollY.current;
+      if (scrollYProgress.get() < 0.05) {
+        setVisible(true);
+      } else {
+        if (direction < 0) {
+          setVisible(true);
+        } else {
+          setVisible(false);
+        }
+      }
+      lastScrollY.current = current;
+    }
+  });
 
   const navItems = [
     { label: "Features", href: "#features" },
@@ -23,37 +35,58 @@ export const Header = () => {
   ];
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled
-          ? "border-b border-neutral-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-md"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-        <Link href="/" className="flex items-center gap-2" prefetch={false}>
-          <Image src="/logo-icon.png" alt="SkillBridge" width={32} height={32} />
-          <span className="text-lg font-semibold text-neutral-text-primary">SkillBridge</span>
-        </Link>
-        <nav className="hidden md:flex items-center gap-6">
-          {navItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="text-sm font-medium text-neutral-text-secondary hover:text-primary-brand"
-              prefetch={false}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-4">
-          <Button asChild variant="default" className="bg-primary-brand hover:bg-primary-dark">
-            <Link href="/skill-map">Get Started</Link>
-          </Button>
-          <AnimatedThemeToggler />
+    <AnimatePresence mode="wait">
+      <motion.header
+        initial={{
+          y: -100,
+          opacity: 0,
+        }}
+        animate={{
+          y: visible ? 0 : -100,
+          opacity: visible ? 1 : 0,
+        }}
+        transition={{
+          duration: 0.2,
+        }}
+        className={cn(
+          "fixed top-14 inset-x-0 mx-auto z-50 w-[95%] md:w-3/4 lg:w-2/3 max-w-5xl",
+          "bg-background/60 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-2xl rounded-full px-6 py-3 transition-all duration-300 hover:bg-background/80"
+        )}
+      >
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center" prefetch={false}>
+            <div className="relative h-9 w-36 hover:opacity-80 transition-opacity">
+              <Image 
+                src="/logo.png" 
+                alt="SkillBridge" 
+                fill
+                priority 
+                className="object-contain"
+              />
+            </div>
+          </Link>
+          
+          <nav className="hidden md:flex items-center gap-8">
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors hover:scale-105 transform duration-200"
+                prefetch={false}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <Button asChild variant="default" size="sm" className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-6 shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-300">
+              <Link href="/dashboard">Get Started</Link>
+            </Button>
+            <AnimatedThemeToggler />
+          </div>
         </div>
-      </div>
-    </header>
+      </motion.header>
+    </AnimatePresence>
   );
 };

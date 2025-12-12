@@ -27,5 +27,5 @@ export async function POST(request: Request) {
 
   console.log('Onboarding data:', { name, email, goal });
 
-  return NextResponse.json({ success: true, redirect: '/skill-map' });
+  return NextResponse.json({ success: true, redirect: '/dashboard' });
 }

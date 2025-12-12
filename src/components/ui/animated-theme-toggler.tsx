@@ -30,13 +30,11 @@ export const AnimatedThemeToggler = ({
 
     const newTheme = resolvedTheme === "dark" ? "light" : "dark"
 
-    // @ts-expect-error: View transitions API is not yet standard
     if (!document.startViewTransition) {
       setTheme(newTheme)
       return
     }
 
-    // @ts-expect-error: View transitions API is not yet standard
     const transition = document.startViewTransition(() => {
       setTheme(newTheme)
     })
@@ -52,7 +50,6 @@ export const AnimatedThemeToggler = ({
       Math.max(top, window.innerHeight - top)
     )
 
-    // @ts-expect-error: View transitions API is not yet standard
     document.documentElement.animate(
       {
         clipPath: [
