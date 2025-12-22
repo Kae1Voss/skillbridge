@@ -30,7 +30,7 @@ interface CoursePanelProps {
 }
 
 export const CoursePanel = ({ skill, occupation, specialization, isOpen, isLocked = false, onClose, status = 'not-started', onUpdateStatus }: CoursePanelProps) => {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(false);
   const [showCourses, setShowCourses] = useState(false);
@@ -39,7 +39,6 @@ export const CoursePanel = ({ skill, occupation, specialization, isOpen, isLocke
   // Load existing saved courses for this skill
   useEffect(() => {
       if (isOpen && user && skill) {
-          setError((prev) => prev ? null : prev);
           getLearningResources(user.id).then(resources => {
               const relevant = resources.filter(r => r.skill_id === skill.id);
               if (relevant.length > 0) {
@@ -69,9 +68,14 @@ export const CoursePanel = ({ skill, occupation, specialization, isOpen, isLocke
       setShowCourses(true);
       setError(null);
       
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
+      
       fetch('/api/gemini', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ skill: skill.label, occupation, specialization }),
       })
       .then(async res => {

@@ -64,13 +64,19 @@ export async function refineSkills(
   }
 
   // Process generic skills with Gemini (batching could be an optimization here)
+  const { data: { session } } = await supabase.auth.getSession();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (session?.access_token) {
+    headers['Authorization'] = `Bearer ${session.access_token}`;
+  }
+
   for (const { skill: genericEscoSkill, prompt } of genericSkillPrompts) {
     try {
       const response = await fetch('/api/gemini', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify({ prompt }),
       });
 

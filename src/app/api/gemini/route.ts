@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { createClient } from '@supabase/supabase-js';
-import { cookies } from 'next/headers';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
@@ -13,6 +12,9 @@ const DAILY_LIMIT = 5;
 export async function POST(request: Request) {
   try {
     // 1. Authenticate User
+    const authHeader = request.headers.get('Authorization');
+    const cookieHeader = request.headers.get('cookie');
+
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         persistSession: false,
@@ -21,7 +23,8 @@ export async function POST(request: Request) {
       },
       global: {
         headers: {
-          cookie: request.headers.get('cookie') ?? '',
+           ...(authHeader ? { Authorization: authHeader } : {}),
+           ...(cookieHeader ? { cookie: cookieHeader } : {}),
         },
       },
     });

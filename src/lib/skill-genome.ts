@@ -35,9 +35,18 @@ async function getCanonicalSlug(occupation: string, specialization?: string): Pr
   `;
 
   try {
+    // Get current session for auth token
+    const { data: { session } } = await supabase.auth.getSession();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json'
+    };
+    if (session?.access_token) {
+      headers['Authorization'] = `Bearer ${session.access_token}`;
+    }
+
     const response = await fetch('/api/gemini', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ prompt }),
     });
 
@@ -120,13 +129,29 @@ export async function generateSkillGenome(
   `;
 
   try {
+    // Get current session for auth token
+    const { data: { session } } = await supabase.auth.getSession();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json'
+    };
+    if (session?.access_token) {
+      headers['Authorization'] = `Bearer ${session.access_token}`;
+    }
+
     const response = await fetch('/api/gemini', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ prompt }),
     });
 
-    if (!response.ok) throw new Error(`API call failed: ${response.statusText}`);
+    if (!response.ok) {
+        console.error(`API call failed: ${response.statusText}`);
+        return {
+            nodes: [],
+            edges: [],
+            mainRole: occupation
+        };
+    }
 
     const data = await response.json();
     const jsonStr = data.text;
