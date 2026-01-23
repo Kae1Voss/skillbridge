@@ -80,7 +80,7 @@ function VerifyOTP() {
                     Check Your Email
                 </h1>
                 <p className="text-slate-400">
-                    We&apos;ve sent a 6-digit OTP to <strong className="text-white">{email}</strong>. It expires in 5 minutes.
+                    We&apos;ve sent a verification code to <strong className="text-white">{email}</strong>. It expires in 5 minutes.
                 </p>
             </div>
 
@@ -89,12 +89,12 @@ function VerifyOTP() {
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-slate-300 text-left block">Verification Code</label>
                         <Input 
-                            placeholder="_ _ _ _ _ _"
-                            className="text-center tracking-[1em] text-2xl h-16 bg-slate-950 border-slate-800 text-white"
+                            placeholder="Enter Code"
+                            className="text-center tracking-[0.5em] text-2xl h-16 bg-slate-950 border-slate-800 text-white"
                             value={otp}
-                            onChange={(e) => setOtp(e.target.value)}
+                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                             required
-                            maxLength={6}
+                            maxLength={8}
                         />
                     </div>
                     
