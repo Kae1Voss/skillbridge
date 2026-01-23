@@ -36,8 +36,12 @@ export default function LoginPage() {
           password,
         });
         if (error) throw error;
-        // Redirect to OTP page
-        router.push(`/auth/verify?email=${email}`);
+        
+        setMessage({ text: "Signup successful! Check your email for the verification code.", type: 'success' });
+        // Small delay to let user see the message
+        setTimeout(() => {
+            router.push(`/auth/verify?email=${email}`);
+        }, 1500);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,

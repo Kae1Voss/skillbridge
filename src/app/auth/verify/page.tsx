@@ -110,10 +110,15 @@ function VerifyOTP() {
                 </form>
             </div>
 
-            <div className="text-center text-sm text-slate-500">
-                Didn&apos;t receive the code?{' '}
-                <Button onClick={handleResend} variant="link" disabled={resending} className="text-blue-400 hover:text-blue-300 p-0 h-auto">
-                    {resending ? 'Resending...' : 'Resend OTP'}
+            <div className="text-center text-sm text-slate-500 flex flex-col gap-2">
+                <div>
+                    Didn&apos;t receive the code?{' '}
+                    <Button onClick={handleResend} variant="link" disabled={resending} className="text-blue-400 hover:text-blue-300 p-0 h-auto">
+                        {resending ? 'Resending...' : 'Resend OTP'}
+                    </Button>
+                </div>
+                <Button onClick={() => router.push('/login')} variant="link" className="text-slate-500 hover:text-slate-400 p-0 h-auto">
+                    Back to Login
                 </Button>
             </div>
         </div>
