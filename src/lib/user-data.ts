@@ -3,13 +3,13 @@ import { supabase } from "@/lib/supabase";
 export interface UserSkill {
   id: string;
   skill_id: string;
-  status: 'in-progress' | 'completed';
+  status: 'locked' | 'unlocked' | 'in-progress' | 'completed';
   updated_at: string;
 }
 
 export async function getUserSkills(userId: string): Promise<UserSkill[]> {
   const { data, error } = await supabase
-    .from('user_skills')
+    .from('user_skill_progress')
     .select('*')
     .eq('user_id', userId);
 
@@ -17,19 +17,19 @@ export async function getUserSkills(userId: string): Promise<UserSkill[]> {
     console.error("Error fetching user skills:", error);
     return [];
   }
-  return data || [];
+  return (data as any) || [];
 }
 
-export async function updateUserSkill(userId: string, skillId: string, status: 'in-progress' | 'completed' | 'not-started') {
-  if (status === 'not-started') {
-    // Delete
-    await supabase.from('user_skills').delete().match({ user_id: userId, skill_id: skillId });
+export async function updateUserSkill(userId: string, skillId: string, status: 'in-progress' | 'completed' | 'not-started' | 'unlocked' | 'locked') {
+  if (status === 'not-started' || status === 'locked') {
+    // Delete the progress record to reset to default/locked state
+    await supabase.from('user_skill_progress').delete().match({ user_id: userId, skill_id: skillId });
   } else {
     // Upsert
-    await supabase.from('user_skills').upsert({
+    await supabase.from('user_skill_progress').upsert({
       user_id: userId,
       skill_id: skillId,
-      status
+      status: status
     }, { onConflict: 'user_id,skill_id' });
   }
 }

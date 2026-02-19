@@ -62,7 +62,6 @@ export default function RootLayout({
         >
           <AuthProvider>
             <TransitionProvider>
-              <DisclaimerBanner />
               {children}
             </TransitionProvider>
           </AuthProvider>

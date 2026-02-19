@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ExternalLink, X, CheckCircle2, Circle, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { SkillNode } from '@/lib/skill-genome';
+import { AtlasNode } from '@/lib/atlas-service';
 import { useAuth } from "@/components/auth-provider";
 import { saveLearningResource, getLearningResources } from "@/lib/user-data";
 
@@ -19,7 +19,7 @@ interface Course {
 }
 
 interface CoursePanelProps {
-  skill: SkillNode | null;
+  skill: AtlasNode | null;
   occupation: string | null;
   specialization?: string | null;
   isOpen: boolean;
@@ -76,7 +76,7 @@ export const CoursePanel = ({ skill, occupation, specialization, isOpen, isLocke
       fetch('/api/gemini', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ skill: skill.label, occupation, specialization }),
+        body: JSON.stringify({ skill: skill.name, occupation, specialization }),
       })
       .then(async res => {
           if (!res.ok) {
@@ -135,7 +135,7 @@ export const CoursePanel = ({ skill, occupation, specialization, isOpen, isLocke
             <div className="p-6 border-b border-slate-700/50 bg-slate-900/50 space-y-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <h2 className="text-xl font-bold text-white">{skill?.label}</h2>
+                  <h2 className="text-xl font-bold text-white">{skill?.name}</h2>
                   <p className="text-slate-400 text-xs uppercase tracking-wider font-medium mt-1">Skill Analysis & Resources</p>
                 </div>
                 <Button variant="ghost" size="icon" onClick={handleClose} className="text-slate-400 hover:text-white hover:bg-slate-800">

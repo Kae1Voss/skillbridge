@@ -1,63 +1,43 @@
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseService } from '@/lib/supabase';
+import { ingestOccupationGraph } from './atlas-ingestor';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
-// The "Genome" Node Structure
 export interface SkillNode {
   id: string;
   label: string;
   description: string;
-  category: 'core' | 'framework' | 'tool' | 'concept' | 'soft-skill';
-  weight: number; // 1-100 importance
-  dependencies: string[]; // IDs of prerequisite skills
-  roles: string[]; // Just ["target"] essentially
-  positionHint?: 'core' | 'target'; // Simplified hints
-  status?: 'locked' | 'unlocked' | 'in-progress' | 'completed'; 
+  capability: string;
+  category: 'language' | 'framework' | 'tool' | 'concept' | 'soft-skill';
+  clusterLabel: string;
+  atomicity: 'atomic' | 'composite';
+  demo_type: 'quiz' | 'coding_challenge' | 'project';
+  market_score: number;
+  provenance: {
+    source_type: 'official_docs' | 'job_description' | 'curriculum_consensus';
+    method: string;
+    verification_status: 'draft' | 'verified';
+  };
+  dependencies: any[]; // Flexible for parsing
 }
 
 export interface SkillGraphData {
   nodes: SkillNode[];
-  edges: { source: string; target: string }[]; 
+  edges: any[]; 
   mainRole: string;
 }
 
-// Helper to normalize user input into a cache key
-async function getCanonicalSlug(occupation: string, specialization?: string): Promise<string> {
-  const prompt = `
-    Task: Normalize this job search query into a standardized, hyphenated "Canonical Slug".
-    
-    Input Occupation: "${occupation}"
-    Input Specialization: "${specialization || 'General'}"
+export function getSlug(text: string): string {
+    return text.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+}
 
-    Rules:
-    1. Combine the intent. If occupation is "Web Dev" and specialization is "React", the role is "React Developer".
-    2. Output a clean, kebab-case slug. (e.g., "react-frontend-developer", "python-backend-engineer", "fullstack-javascript").
-    3. Be specific but standard. "Next.js Developer" -> "nextjs-developer".
-    4. Return ONLY the slug string. No JSON, no explanation.
-  `;
-
-  try {
-    // Get current session for auth token
-    const { data: { session } } = await supabase.auth.getSession();
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json'
-    };
-    if (session?.access_token) {
-      headers['Authorization'] = `Bearer ${session.access_token}`;
-    }
-
-    const response = await fetch('/api/gemini', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ prompt }),
-    });
-
-    if (!response.ok) return `${occupation}-${specialization || ''}`.toLowerCase().replace(/\s+/g, '-');
-
-    const data = await response.json();
-    return data.text.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
-  } catch (e) {
-    console.error("Normalization failed", e);
-    return `${occupation}-${specialization || ''}`.toLowerCase().replace(/\s+/g, '-');
-  }
+async function callGemini(prompt: string): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is missing from environment variables.");
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+  const result = await model.generateContent(prompt);
+  const response = await result.response;
+  return response.text().replace(/```json/g, '').replace(/```/g, '').trim();
 }
 
 export async function generateSkillGenome(
@@ -66,135 +46,77 @@ export async function generateSkillGenome(
   experienceLevel?: 'beginner' | 'intermediate' | 'advanced'
 ): Promise<SkillGraphData> {
   
-  // 1. Normalize inputs to find a Cache Key
-  const canonicalSlug = await getCanonicalSlug(occupation, specialization);
-  console.log(`Canonical Cache Key: ${canonicalSlug}`);
+  const canonicalSlug = getSlug(occupation);
 
-  // 2. Check Cache
+  // 1. Check Cache
   try {
-    const { data: cachedMap } = await supabase
-      .from('skill_maps')
-      .select('*')
-      .eq('canonical_slug', canonicalSlug)
-      .limit(1)
-      .maybeSingle();
-
+    const { data: cachedMap } = await supabaseService.from('skill_maps').select('*').eq('canonical_slug', canonicalSlug).maybeSingle();
     if (cachedMap) {
-      console.log('Skill Genome Cache Hit!');
+      console.log('✅ Cache Hit. Syncing...');
+      await ingestOccupationGraph(occupation, cachedMap.skills_data as SkillGraphData);
       return cachedMap.skills_data as SkillGraphData;
     }
-  } catch (err) {
-    console.warn("Cache lookup failed, proceeding to generate.", err);
-  }
+  } catch (err) { console.warn("Cache check failed", err); }
 
-  // 3. Generate if Miss
+  // 2. Generate
   const prompt = `
-    Role: Senior CTO and Curriculum Architect.
-    Task: Create a definitive "Skill Tech Tree" (Dependency Graph) for a user wanting to become a "${occupation}"${specialization ? ` specializing in "${specialization}"` : ''}.
+    Build a HIERARCHICAL Skill Tech Tree for "${occupation}" ${specialization ? `(Focus: ${specialization})` : ''}.
+    Experience Level: ${experienceLevel || 'beginner'}.
 
-    Topology:
-    1. **CORE (Roots):** Universal, fundamental skills (e.g., "Computer Science Basics", "Git", "Terminal", "HTTP"). Tag with "positionHint": "core".
-    2. **TARGET PATH (Tree):** The specific, progressive path to mastery. Tag with "positionHint": "target".
-
-    Instructions:
-    - **Generate ~20-30 Nodes total.**
-    - **Core:** 4-6 nodes. These are the foundation.
-    - **Target Path:** 15-20 nodes. This path must be deep and detailed.
-      * Start with basics of the role.
-      * Move to intermediate tools/frameworks.
-      * End with advanced concepts and mastery.
-      * **CRITICAL:** The final node MUST be named "Senior ${occupation}" (or similar mastery title) and represent the end goal.
+    CRITICAL: Group related skills into 4-6 high-level "Clusters" (Modules).
+    Every node MUST have a "clusterLabel" (e.g. "Basics", "Advanced UI", "Server Logic").
     
-    Dependencies:
-    - Create a logical flow. You cannot learn the Framework before the Language.
-    - Ensure the graph is fully connected (no orphans).
-    - **DAG Structure:** Directed Acyclic Graph.
-
-    Experience Level Calibration ("${experienceLevel || 'beginner'}"):
-    - Just generate the full map. The UI handles the pre-completion visuals.
-
-    Output JSON Schema:
-    {
-      "nodes": [
-        {
-          "id": "kebab-id",
-          "label": "Short Name",
-          "description": "Why it matters.",
-          "category": "core" | "framework" | "tool" | "concept",
-          "dependencies": ["parent-id"],
-          "positionHint": "core" | "target"
-        }
-      ]
-    }
+    Nodes (~20): 
+    - id (kebab-slug), label, description, capability, category, atomicity, demo_type, market_score, clusterLabel.
+    - dependencies: [{ id, rationale }]
+    
+    Return valid JSON ONLY.
   `;
 
   try {
-    // Get current session for auth token
-    const { data: { session } } = await supabase.auth.getSession();
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json'
-    };
-    if (session?.access_token) {
-      headers['Authorization'] = `Bearer ${session.access_token}`;
-    }
-
-    const response = await fetch('/api/gemini', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ prompt }),
-    });
-
-    if (!response.ok) {
-        console.error(`API call failed: ${response.statusText}`);
-        return {
-            nodes: [],
-            edges: [],
-            mainRole: occupation
-        };
-    }
-
-    const data = await response.json();
-    const jsonStr = data.text;
-    const parsed = JSON.parse(jsonStr);
+    const text = await callGemini(prompt);
+    const parsed = JSON.parse(text);
+    const nodes = (parsed.nodes || []).map((n: any) => ({
+        ...n,
+        clusterLabel: n.clusterLabel || n.category || "General"
+    }));
     
-    const nodes: SkillNode[] = parsed.nodes;
-
-    // Auto-generate edges
-    const edges: { source: string; target: string }[] = [];
-    nodes.forEach(node => {
+    const edges: any[] = [];
+    nodes.forEach((node: any) => {
       if (node.dependencies) {
-        node.dependencies.forEach(depId => {
-          if (nodes.find(n => n.id === depId)) {
-            edges.push({ source: depId, target: node.id });
+        node.dependencies.forEach((dep: any) => {
+          const parentId = typeof dep === 'string' ? dep : (dep.id || dep.slug);
+          if (parentId) {
+            edges.push({
+              source: parentId,
+              target: node.id,
+              type: 'hard_req',
+              logic_type: 'AND',
+              rationale: (typeof dep === 'object' ? dep.rationale : null) || 'Essential prerequisite.',
+              provenance_logic: 'Technical necessity'
+            });
           }
         });
       }
     });
 
-    const graphData: SkillGraphData = { nodes, edges, mainRole: occupation };
+    const graphData = { nodes, edges, mainRole: occupation };
+    
+    // 3. Ingest
+    const success = await ingestOccupationGraph(occupation, graphData);
+    if (!success) throw new Error("Failed to ingest roadmap into Master Graph. Is the cluster_label column added?");
 
-    // 4. Save to Cache
-    try {
-      await supabase.from('skill_maps').upsert({
-        occupation_title: occupation,
-        specialization_query: specialization || '',
-        canonical_slug: canonicalSlug, 
-        skills_data: graphData
-      }, { onConflict: 'canonical_slug' });
-      
-      console.log('Skill Genome Saved to Cache.');
-    } catch (e) {
-      console.error("Failed to cache genome:", e);
-    }
+    // 4. Cache
+    await supabaseService.from('skill_maps').upsert({
+      occupation_title: occupation,
+      specialization_query: specialization || '',
+      canonical_slug: canonicalSlug, 
+      skills_data: graphData
+    }, { onConflict: 'canonical_slug' });
 
     return graphData;
-
-  } catch (error) {
-    console.error("Genome Generation Failed:", error);
-    return {
-        nodes: [],
-        edges: [],
-        mainRole: occupation
-    };
+  } catch (error: any) {
+    console.error("❌ Generation Error:", error.message);
+    throw error;
   }
 }

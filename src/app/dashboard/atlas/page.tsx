@@ -4,162 +4,147 @@ import { useEffect, useState, useCallback } from "react";
 import { SkillGraph } from "@/components/skill-atlas/SkillGraph";
 import { CoursePanel } from "@/components/skill-atlas/CoursePanel";
 import { Button } from "@/components/ui/button";
-import { Loader2, RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw, LayoutGrid } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { generateSkillGenome, SkillGraphData } from '@/lib/skill-genome';
-import { ExperienceLevel } from "@/components/skill-atlas/OnboardingWizard";
+import { fetchAtlasGraph, AtlasGraph } from '@/lib/atlas-service';
 import { useAuth } from "@/components/auth-provider";
 import { getProfile } from "@/lib/profile-service";
-import { getUserSkills, updateUserSkill } from "@/lib/user-data";
+import { updateUserSkill } from "@/lib/user-data";
+import { supabase } from "@/lib/supabase";
+import { motion } from "framer-motion";
 
 export default function AtlasPage() {
   const router = useRouter();
   const { user } = useAuth();
   
   const [goal, setGoal] = useState<string | null>(null);
-  const [userSkills, setUserSkills] = useState<string[]>([]); // Completed IDs
-  const [inProgressSkills, setInProgressSkills] = useState<string[]>([]); // In Progress IDs
-  const [graphData, setGraphData] = useState<SkillGraphData>({ nodes: [], edges: [], mainRole: "" });
-  const [loading, setLoading] = useState(true); // Start loading
-  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const [specialization, setSpecialization] = useState<string | null>(null);
+  const [graphData, setGraphData] = useState<AtlasGraph>({ nodes: [], edges: [], clusters: [] });
+  const [loading, setLoading] = useState(true);
+  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
 
-  // Hoisted fetchSkills function
-  const fetchSkills = useCallback(async (
-    occupationTitle: string,
-    specialization?: string,
-    experience?: ExperienceLevel
-  ) => {
+  const fetchSkills = useCallback(async (occupationSlug: string, occupationTitle?: string) => {
     setLoading(true);
     try {
-      const data = await generateSkillGenome(occupationTitle, specialization, experience);
+      const { data: { session } } = await supabase.auth.getSession();
+      const data = await fetchAtlasGraph(occupationSlug, occupationTitle, session?.access_token);
       setGraphData(data);
-      // Cache graph only
-      localStorage.setItem("skillbridge_graph_data", JSON.stringify(data));
     } catch (err) {
-      console.error(err);
+      console.error("Failed to fetch atlas graph:", err);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Load state from DB
   useEffect(() => {
     async function init() {
         if (!user) return;
-
         try {
-            const [profile, dbSkills] = await Promise.all([
-                getProfile(user.id),
-                getUserSkills(user.id)
-            ]);
-            
+            const profile = await getProfile(user.id);
             if (!profile || !profile.occupation) {
                 router.push("/onboarding");
                 return;
             }
-
             setGoal(profile.occupation);
             if (profile.specialization) setSpecialization(profile.specialization);
-
-            // Parse DB Skills
-            const completed = dbSkills.filter(s => s.status === 'completed').map(s => s.skill_id);
-            const inProgress = dbSkills.filter(s => s.status === 'in-progress').map(s => s.skill_id);
-            setUserSkills(completed);
-            setInProgressSkills(inProgress);
-
-            // Load Graph
-            const savedGraphData = JSON.parse(localStorage.getItem("skillbridge_graph_data") || "null");
-            
-            if (savedGraphData && savedGraphData.mainRole.toLowerCase().includes(profile.occupation.toLowerCase())) {
-                setGraphData(savedGraphData);
-                setLoading(false);
-            } else {
-                fetchSkills(profile.occupation, profile.specialization || undefined, profile.experience_level || undefined);
-            }
-
+            const slug = profile.occupation.toLowerCase().replace(/\s+/g, '-');
+            fetchSkills(slug, profile.occupation);
         } catch (error) {
             console.error("Failed to load profile", error);
+            setLoading(false);
         }
     }
-
     init();
   }, [user, router, fetchSkills]);
 
   const handleUpdateSkillStatus = async (skillId: string, status: 'not-started' | 'in-progress' | 'completed') => {
     if (!user) return;
+    setGraphData(prev => ({
+        ...prev,
+        nodes: prev.nodes.map(n => n.id === skillId ? { ...n, status: (status === 'completed' ? 'completed' : status === 'in-progress' ? 'in-progress' : 'unlocked') as any } : n)
+    }));
 
-    // Optimistic UI Update
-    let newUserSkills = [...userSkills];
-    let newInProgressSkills = [...inProgressSkills];
-
-    if (status === 'completed') {
-      if (!newUserSkills.includes(skillId)) newUserSkills.push(skillId);
-      newInProgressSkills = newInProgressSkills.filter(id => id !== skillId);
-    } else if (status === 'in-progress') {
-      if (!newInProgressSkills.includes(skillId)) newInProgressSkills.push(skillId);
-      newUserSkills = newUserSkills.filter(id => id !== skillId);
-    } else {
-      newUserSkills = newUserSkills.filter(id => id !== skillId);
-      newInProgressSkills = newInProgressSkills.filter(id => id !== skillId);
+    let dbStatus = status === 'completed' ? 'completed' : status === 'in-progress' ? 'in-progress' : 'unlocked';
+    await updateUserSkill(user.id, skillId, dbStatus as any);
+    
+    if (status === 'completed' && goal) {
+        const slug = goal.toLowerCase().replace(/\s+/g, '-');
+        fetchSkills(slug, goal);
     }
-
-    setUserSkills(newUserSkills);
-    setInProgressSkills(newInProgressSkills);
-
-    // Persist to DB
-    await updateUserSkill(user.id, skillId, status);
   };
 
   const handleRegenerate = () => {
-      if(goal) fetchSkills(goal, specialization || undefined);
+      if(goal) {
+          const slug = goal.toLowerCase().replace(/\s+/g, '-');
+          fetchSkills(slug, goal);
+      }
   }
 
-  // Find selected node object
   const selectedNode = graphData.nodes.find(n => n.id === selectedSkillId) || null;
-  
-  const isSelectedNodeLocked = selectedNode
-      ? !userSkills.includes(selectedNode.id) &&
-        !inProgressSkills.includes(selectedNode.id) &&
-        selectedNode.dependencies?.some(dep => !userSkills.includes(dep))
-      : false;
+  const isSelectedNodeLocked = selectedNode ? selectedNode.status === 'locked' : false;
 
   if (loading && !graphData.nodes.length) {
        return (
-           <div className="h-full flex flex-col items-center justify-center">
+           <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950">
                <Loader2 className="w-12 h-12 animate-spin text-blue-500 mb-4" />
-               <p className="text-slate-400 animate-pulse">Consulting the Oracle...</p>
+               <p className="text-slate-400 animate-pulse font-medium tracking-widest uppercase text-xs">Initializing Neural Map...</p>
            </div>
        );
   }
   
-  // If not loading and no goal (should have redirected, but just in case)
   if (!goal) return null;
 
+  const totalSkills = graphData.nodes.length;
+  const completedSkills = graphData.nodes.filter(n => n.status === 'completed').length;
+  const progressPercent = totalSkills > 0 ? Math.round((completedSkills / totalSkills) * 100) : 0;
+
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col">
-       <div className="flex justify-between items-center mb-6">
-           <div>
-               <h1 className="text-3xl font-bold text-white tracking-tight">Skill Atlas</h1>
-               <p className="text-slate-400">Interactive dependency map for <span className="text-blue-400">{specialization} {goal}</span></p>
+    <div className="fixed inset-0 left-[280px] bg-[#020617] z-0 font-sans">
+       {/* Floating Header */}
+       <div className="absolute top-8 left-8 right-8 z-50 pointer-events-none flex justify-between items-start">
+           <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 p-5 rounded-[1.5rem] shadow-2xl pointer-events-auto flex items-center gap-5 min-w-[400px]">
+               <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20">
+                   <LayoutGrid className="w-6 h-6 text-blue-400" />
+               </div>
+               <div className="flex-1">
+                   <h1 className="text-base font-black text-white uppercase tracking-wider mb-1">{goal}</h1>
+                   <div className="flex items-center gap-3">
+                       <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                           <motion.div 
+                                className="h-full bg-gradient-to-r from-blue-600 to-indigo-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]"
+                                initial={{ width: 0 }}
+                                animate={{ width: `${progressPercent}%` }}
+                                transition={{ duration: 1, ease: "easeOut" }}
+                           />
+                       </div>
+                       <span className="text-[10px] font-black text-blue-400 tabular-nums">{progressPercent}%</span>
+                   </div>
+               </div>
            </div>
-           <Button variant="outline" size="sm" onClick={handleRegenerate} disabled={loading} className="border-slate-800 bg-slate-900 text-slate-400 hover:text-white">
-               {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
-               Regenerate Map
-           </Button>
+
+           <div className="flex gap-2 pointer-events-auto">
+               <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleRegenerate} 
+                    disabled={loading} 
+                    className="bg-slate-900/80 backdrop-blur-xl border border-slate-800 text-slate-400 hover:text-white rounded-xl h-12 px-6 font-bold uppercase tracking-widest text-[10px]"
+                >
+                   {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+                   Sync Neural Map
+               </Button>
+           </div>
        </div>
 
-       <div className="flex-1 bg-slate-900/50 border border-slate-800 rounded-3xl overflow-hidden relative shadow-2xl">
+       {/* Immersive Graph */}
+       <div className="w-full h-full">
             {loading ? (
-                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm z-50">
+                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/50 backdrop-blur-sm z-40">
                      <Loader2 className="w-12 h-12 animate-spin text-blue-500 mb-4" />
-                     <p className="text-slate-400 animate-pulse">Consulting the Oracle...</p>
                  </div>
             ) : (
                 <SkillGraph 
                     graphData={graphData}
-                    userSkills={userSkills}
-                    inProgressSkills={inProgressSkills}
                     onSkillSelect={(skillId) => setSelectedSkillId(skillId)}
                     selectedSkillId={selectedSkillId}
                 />
@@ -175,9 +160,7 @@ export default function AtlasPage() {
         onClose={() => setSelectedSkillId(null)}
         status={
             selectedNode 
-            ? userSkills.includes(selectedNode.id) ? 'completed' 
-            : inProgressSkills.includes(selectedNode.id) ? 'in-progress' 
-            : 'not-started'
+            ? (selectedNode.status === 'completed' ? 'completed' : selectedNode.status === 'in-progress' ? 'in-progress' : 'not-started')
             : 'not-started'
         }
         onUpdateStatus={(status) => selectedNode && handleUpdateSkillStatus(selectedNode.id, status)}
