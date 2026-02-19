@@ -36,8 +36,9 @@ export const ClusterIsland = ({ cluster, onClick, onDrag }: ClusterIslandProps) 
         }
       }}
       className={cn(
-        "absolute flex flex-col bg-[#1a1a1a] border border-white/10 rounded-[2rem] p-6 transition-all duration-500 cursor-grab active:cursor-grabbing group hover:border-blue-500/50 hover:bg-[#222] shadow-2xl",
-        "w-[300px] h-[180px]"
+        "absolute flex flex-col bg-[#1a1a1a] border border-white/10 rounded-[2rem] p-6 cursor-grab active:cursor-grabbing group hover:border-blue-500/50 hover:bg-[#222] shadow-2xl",
+        "w-[300px] h-[180px]",
+        "transition-[border-color,background-color] duration-300"
       )}
       style={{
         x,
@@ -47,7 +48,7 @@ export const ClusterIsland = ({ cluster, onClick, onDrag }: ClusterIslandProps) 
       }}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
-      whileHover={{ y: -5 }}
+      whileHover={{ scale: 1.02 }}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
     >
       {/* Port Handles (Macro style) */}

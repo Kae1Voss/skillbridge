@@ -54,8 +54,9 @@ export const SkillCard = ({ node, isSelected, isHighlighted, isDimmed, onClick, 
         }
       }}
       className={cn(
-        "absolute flex items-center bg-[#1a1a1a] border rounded-xl transition-all duration-300 cursor-grab active:cursor-grabbing shadow-xl group",
-        "w-[280px] h-[70px]", 
+        "absolute flex items-center bg-[#1a1a1a] border rounded-xl shadow-xl group",
+        "w-[280px] h-[70px] cursor-grab active:cursor-grabbing", 
+        "transition-[border-color,background-color,box-shadow] duration-300",
         
         // n8n style colors
         isLocked ? "border-white/5 opacity-40" : 
@@ -63,7 +64,7 @@ export const SkillCard = ({ node, isSelected, isHighlighted, isDimmed, onClick, 
         isInProgress ? "border-blue-500/40 shadow-blue-500/5" : 
         "border-white/10 hover:border-white/30",
         
-        isSelected && "ring-1 ring-blue-500 border-blue-500/50 scale-[1.02] z-50 bg-[#222]"
+        isSelected && "ring-1 ring-blue-500 border-blue-500/50 z-50 bg-[#222]"
       )}
       style={{
         x,
