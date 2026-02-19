@@ -1,32 +1,54 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect } from "react";
+import { motion, useMotionValue } from "framer-motion";
 import { AtlasCluster } from "@/lib/atlas-service";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Box, Target } from "lucide-react";
+import { ArrowRight, Box } from "lucide-react";
 
 interface ClusterIslandProps {
   cluster: AtlasCluster;
   onClick: () => void;
+  onDrag?: (id: string, x: number, y: number) => void;
 }
 
-export const ClusterIsland = ({ cluster, onClick }: ClusterIslandProps) => {
+export const ClusterIsland = ({ cluster, onClick, onDrag }: ClusterIslandProps) => {
   const progress = Math.round((cluster.completedCount / cluster.nodeCount) * 100);
   
+  const x = useMotionValue(cluster.x);
+  const y = useMotionValue(cluster.y);
+
+  // Sync motion values when node position changes from parent (e.g., Tidy Up)
+  useEffect(() => {
+    x.set(cluster.x);
+    y.set(cluster.y);
+  }, [cluster.x, cluster.y, x, y]);
+
   return (
     <motion.div
+      drag
+      dragMomentum={false}
+      onDrag={(_, info) => {
+        if (onDrag) {
+          const newX = x.get() + info.delta.x;
+          const newY = y.get() + info.delta.y;
+          onDrag(cluster.id, newX, newY);
+        }
+      }}
       className={cn(
-        "absolute flex flex-col bg-[#1a1a1a] border border-white/10 rounded-[2rem] p-6 transition-all duration-500 cursor-pointer group hover:border-blue-500/50 hover:bg-[#222] shadow-2xl",
+        "absolute flex flex-col bg-[#1a1a1a] border border-white/10 rounded-[2rem] p-6 transition-all duration-500 cursor-grab active:cursor-grabbing group hover:border-blue-500/50 hover:bg-[#222] shadow-2xl",
         "w-[300px] h-[180px]"
       )}
       style={{
-        left: cluster.x - 150,
-        top: cluster.y - 90,
+        x,
+        y,
+        left: -150, // Offset to center on coordinate
+        top: -90,
       }}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       whileHover={{ y: -5 }}
-      onClick={onClick}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
     >
       {/* Port Handles (Macro style) */}
       <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-[#1a1a1a] border-2 border-white/20 rounded-full flex items-center justify-center">

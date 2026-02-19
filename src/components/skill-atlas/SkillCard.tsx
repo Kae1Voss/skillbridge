@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect } from "react";
+import { motion, AnimatePresence, useMotionValue } from "framer-motion";
 import { AtlasNode } from "@/lib/atlas-service";
 import { cn } from "@/lib/utils";
 import { Lock, CheckCircle2, Circle, Sparkles, Brain, Zap, Terminal, Box, Layers } from "lucide-react";
@@ -11,6 +12,7 @@ interface SkillCardProps {
   isHighlighted?: boolean;
   isDimmed?: boolean;
   onClick: () => void;
+  onDrag?: (id: string, x: number, y: number) => void;
 }
 
 const CategoryIcon = ({ category, className }: { category: string, className?: string }) => {
@@ -25,15 +27,34 @@ const CategoryIcon = ({ category, className }: { category: string, className?: s
     return <Icon className={className} />;
 };
 
-export const SkillCard = ({ node, isSelected, isHighlighted, isDimmed, onClick }: SkillCardProps) => {
+export const SkillCard = ({ node, isSelected, isHighlighted, isDimmed, onClick, onDrag }: SkillCardProps) => {
   const isLocked = node.status === 'locked';
   const isCompleted = node.status === 'completed';
   const isInProgress = node.status === 'in-progress';
+
+  const x = useMotionValue(node.x || 0);
+  const y = useMotionValue(node.y || 0);
+
+  // Sync motion values when node position changes from parent (e.g., Tidy Up)
+  useEffect(() => {
+    x.set(node.x || 0);
+    y.set(node.y || 0);
+  }, [node.x, node.y, x, y]);
   
   return (
     <motion.div
+      drag
+      dragMomentum={false}
+      onDrag={(_, info) => {
+        if (onDrag) {
+          // Calculate the new center position
+          const newX = x.get() + info.delta.x;
+          const newY = y.get() + info.delta.y;
+          onDrag(node.id, newX, newY);
+        }
+      }}
       className={cn(
-        "absolute flex items-center bg-[#1a1a1a] border rounded-xl transition-all duration-300 cursor-pointer shadow-xl group",
+        "absolute flex items-center bg-[#1a1a1a] border rounded-xl transition-all duration-300 cursor-grab active:cursor-grabbing shadow-xl group",
         "w-[280px] h-[70px]", 
         
         // n8n style colors
@@ -45,8 +66,10 @@ export const SkillCard = ({ node, isSelected, isHighlighted, isDimmed, onClick }
         isSelected && "ring-1 ring-blue-500 border-blue-500/50 scale-[1.02] z-50 bg-[#222]"
       )}
       style={{
-        left: (node.x || 0) - 140,
-        top: (node.y || 0) - 35,
+        x,
+        y,
+        left: -140, // Offset to center the card on its x,y coordinate
+        top: -35,
       }}
       initial={{ opacity: 0 }}
       animate={{ 

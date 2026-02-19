@@ -5,7 +5,7 @@ import { motion, useMotionValue, animate, AnimatePresence } from "framer-motion"
 import { AtlasGraph, computeWorldLayout, computeClusterDetailLayout, AtlasCluster } from "@/lib/atlas-service";
 import { SkillCard } from "./SkillCard";
 import { ClusterIsland } from "./ClusterIsland";
-import { ZoomIn, ZoomOut, Globe2 } from "lucide-react";
+import { ZoomIn, ZoomOut, Globe2, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface SkillGraphProps {
@@ -67,6 +67,30 @@ export const SkillGraph = ({ graphData, onSkillSelect, selectedSkillId }: SkillG
     animate(scale, 0.6, { duration: 1 });
   };
 
+  const tidyUp = () => {
+    if (viewMode === 'world') {
+      setWorldLayout(computeWorldLayout(graphData));
+    } else if (layoutGraph?.nodes[0]?.cluster_label) {
+      setLayoutGraph(computeClusterDetailLayout(graphData, layoutGraph.nodes[0].cluster_label));
+    }
+  };
+
+  const onNodeDrag = (nodeId: string, newX: number, newY: number) => {
+    if (!layoutGraph) return;
+    setLayoutGraph({
+      ...layoutGraph,
+      nodes: layoutGraph.nodes.map(n => n.id === nodeId ? { ...n, x: newX, y: newY } : n)
+    });
+  };
+
+  const onClusterDrag = (clusterId: string, newX: number, newY: number) => {
+    if (!worldLayout) return;
+    setWorldLayout({
+      ...worldLayout,
+      clusters: worldLayout.clusters.map(c => c.id === clusterId ? { ...c, x: newX, y: newY } : c)
+    });
+  };
+
   // Prevent browser zoom globally when on this page
   useEffect(() => {
     const handleGlobalWheel = (e: WheelEvent) => {
@@ -94,18 +118,35 @@ export const SkillGraph = ({ graphData, onSkillSelect, selectedSkillId }: SkillG
         onPointerUp={(e) => { if (e.button === 1) { isDragging.current = false; if (containerRef.current) containerRef.current.style.cursor = "default"; } }}
         onContextMenu={(e) => e.preventDefault()}
     >
-        <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: 'radial-gradient(#ffffff 0.5px, transparent 0.5px)', backgroundSize: '24px 24px' }} />
+        {/* Background Layer (Moved inside panned area for n8n feel) */}
+        <motion.div 
+            className="absolute inset-0 pointer-events-none opacity-[0.08]" 
+            style={{ 
+                x, y, scale,
+                backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', 
+                backgroundSize: '32px 32px',
+                width: '10000px', // Large enough to cover panning
+                height: '10000px',
+                left: '-5000px',
+                top: '-5000px'
+            }} 
+        />
 
         {/* View Controls */}
         <div className="absolute bottom-8 right-8 z-50 flex gap-2">
+            <div className="flex gap-1 p-1 bg-[#1a1a1a]/80 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl">
+                <Button variant="ghost" size="icon" onClick={tidyUp} title="Tidy Up Layout" className="h-9 w-9 text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <Wand2 className="w-4.5 h-4.5" />
+                </Button>
+            </div>
             {viewMode === 'cluster' && (
-                <Button onClick={backToWorld} className="bg-blue-600 hover:bg-blue-500 text-white rounded-xl gap-2 font-bold px-6 shadow-2xl">
+                <Button onClick={backToWorld} className="bg-blue-600 hover:bg-blue-500 text-white rounded-xl gap-2 font-bold px-6 shadow-2xl transition-all">
                     <Globe2 className="w-4 h-4" /> Back to World Map
                 </Button>
             )}
-            <div className="flex gap-1 p-1 bg-[#1a1a1a] border border-white/10 rounded-lg shadow-2xl">
-                <Button variant="ghost" size="icon" onClick={() => scale.set(Math.min(scale.get() + 0.2, 2.5))} className="h-8 w-8 text-slate-400 hover:bg-white/5"><ZoomIn className="w-4 h-4" /></Button>
-                <Button variant="ghost" size="icon" onClick={() => scale.set(Math.max(scale.get() - 0.2, 0.2))} className="h-8 w-8 text-slate-400 hover:bg-white/5"><ZoomOut className="w-4 h-4" /></Button>
+            <div className="flex gap-1 p-1 bg-[#1a1a1a]/80 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl">
+                <Button variant="ghost" size="icon" onClick={() => scale.set(Math.min(scale.get() + 0.2, 2.5))} className="h-9 w-9 text-slate-400 hover:bg-white/5 hover:text-white transition-colors"><ZoomIn className="w-4.5 h-4.5" /></Button>
+                <Button variant="ghost" size="icon" onClick={() => scale.set(Math.max(scale.get() - 0.2, 0.2))} className="h-9 w-9 text-slate-400 hover:bg-white/5 hover:text-white transition-colors"><ZoomOut className="w-4.5 h-4.5" /></Button>
             </div>
         </div>
 
@@ -127,7 +168,7 @@ export const SkillGraph = ({ graphData, onSkillSelect, selectedSkillId }: SkillG
                         </svg>
                         {/* World Clusters Layer */}
                         {worldLayout?.clusters.map(cluster => (
-                            <ClusterIsland key={cluster.id} cluster={cluster} onClick={() => enterCluster(cluster.id)} />
+                            <ClusterIsland key={cluster.id} cluster={cluster} onClick={() => enterCluster(cluster.id)} onDrag={onClusterDrag} />
                         ))}
                     </motion.div>
                 ) : (
@@ -151,7 +192,7 @@ export const SkillGraph = ({ graphData, onSkillSelect, selectedSkillId }: SkillG
                         </svg>
                         {/* Local Nodes Layer */}
                         {layoutGraph?.nodes.map(node => (
-                            <SkillCard key={node.id} node={node} isSelected={selectedSkillId === node.id} onClick={() => onSkillSelect(node.id)} />
+                            <SkillCard key={node.id} node={node} isSelected={selectedSkillId === node.id} onClick={() => onSkillSelect(node.id)} onDrag={onNodeDrag} />
                         ))}
                     </motion.div>
                 )}
@@ -160,3 +201,4 @@ export const SkillGraph = ({ graphData, onSkillSelect, selectedSkillId }: SkillG
     </div>
   );
 };
+
